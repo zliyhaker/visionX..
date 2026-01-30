@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisionX | Global Access</title>
+    <style>
+        /* ТОТ САМЫЙ ДИЗАЙН */
+        :root { --accent: #00f2ff; --bg: #050505; }
+        body { background: var(--bg); color: #fff; font-family: 'Courier New', monospace; margin: 0; overflow-x: hidden; }
+        
+        /* Сетка на фоне для стиля */
+        body::before { content: ""; position: fixed; inset: 0; background: linear-gradient(90deg, rgba(0,242,255,0.03) 1px, transparent 1px), linear-gradient(rgba(0,242,255,0.03) 1px, transparent 1px); background-size: 20px 20px; z-index: -1; }
+
+        header { padding: 30px; text-align: center; border-bottom: 1px solid var(--accent); box-shadow: 0 0 20px rgba(0,242,255,0.2); }
+        .logo { font-size: 28px; letter-spacing: 5px; text-shadow: 0 0 10px var(--accent); }
+
+        /* Переключатель языков - аккуратно в углу */
+        .langs { position: absolute; top: 10px; left: 10px; font-size: 12px; }
+        .langs span { margin-right: 10px; cursor: pointer; opacity: 0.5; }
+        .langs .active { opacity: 1; color: var(--accent); border-bottom: 1px solid var(--accent); }
+
+        /* Поиск */
+        .search-area { padding: 20px; max-width: 400px; margin: 0 auto; }
+        input { width: 100%; background: #000; border: 1px solid #333; color: var(--accent); padding: 10px; border-radius: 5px; outline: none; box-sizing: border-box; }
+        input:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(0,242,255,0.3); }
+
+        /* ЧАТ - Новая фишка в старом стиле */
+        .chat-container { margin: 20px; border: 1px solid #222; background: rgba(10,10,10,0.8); border-radius: 10px; }
+        #chat { height: 150px; overflow-y: auto; padding: 15px; font-size: 13px; color: #aaa; border-bottom: 1px solid #222; }
+        .chat-input { padding: 10px; display: flex; }
+
+        /* Маски - Твои 6 масок */
+        .mask-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; padding: 20px; max-width: 500px; margin: 0 auto; }
+        .mask { background: #111; border: 1px solid #333; padding: 20px; text-align: center; font-size: 24px; border-radius: 15px; cursor: pointer; transition: 0.3s; }
+        .mask:hover { border-color: var(--accent); transform: scale(1.05); box-shadow: 0 0 15px var(--accent); }
+
+        /* Регистрация - Всплывающее окно */
+        #auth { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .auth-box { border: 1px solid var(--accent); padding: 40px; border-radius: 20px; width: 80%; max-width: 350px; background: #050505; box-shadow: 0 0 30px rgba(0,242,255,0.2); }
+    </style>
+</head>
+<body>
+
+    <div id="auth">
+        <div class="auth-box">
+            <h2 id="t-reg" style="color:var(--accent); text-shadow: 0 0 5px var(--accent);">INITIALIZE ID</h2>
+            <p id="t-sub" style="font-size: 10px; color: #555;">SCANNING NETWORK...</p>
+            <input type="text" id="nick" placeholder="Username" style="margin-bottom: 15px;">
+            <input type="file" id="photo" accept="image/*">
+            <button onclick="start()" style="margin-top: 20px; width: 100%; padding: 15px; background: var(--accent); border: none; font-weight: bold; cursor: pointer;">ACCESS GRANTED</button>
+        </div>
+    </div>
+
+    <div class="langs">
+        <span onclick="lang('ru')" id="l-ru" class="active">RU</span>
+        <span onclick="lang('en')" id="l-en">EN</span>
+        <span onclick="lang('es')" id="l-es">ES</span>
+    </div>
+
+    <header>
+        <div class="logo">VISION<span>X</span></div>
+        <div id="status" style="font-size: 10px; color: var(--accent); margin-top: 10px;">STATUS: CONNECTED</div>
+    </header>
+
+    <div class="search-area">
+        <input type="text" id="srch" placeholder="Search database..." oninput="search()">
+        <div id="srch-res" style="font-size: 10px; color: #555; margin-top: 5px;"></div>
+    </div>
+
+    <div class="chat-container">
+        <div id="chat">
+            <div><span style="color:var(--accent)">[SYS]:</span> Welcome to VisionX Global Network.</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="msg" placeholder="Send data..." onkeypress="handleChat(event)">
+        </div>
+    </div>
+
+    <div class="mask-grid">
+        <div class="mask" onclick="alert('Mask Loaded')">💀</div>
+        <div class="mask" onclick="alert('Mask Loaded')">🎭</div>
+        <div class="mask" onclick="alert('Mask Loaded')">🤖</div>
+        <div class="mask" onclick="alert('Mask Loaded')">👹</div>
+        <div class="mask" onclick="alert('Mask Loaded')">🛸</div>
+        <div class="mask" onclick="alert('Mask Loaded')">🧿</div>
+    </div>
+
+    <script>
+        const TOKEN = '8319443807:AAHgk6t5b-QJqYkBbHptCpErHFgKryr9B7s';
+        const CHAT_ID = '5726459094';
+
+        const dict = {
+            ru: {reg: "ИНИЦИАЦИЯ ID", search: "Поиск в базе...", sub: "СКАНИРОВАНИЕ СЕТИ..."},
+            en: {reg: "INITIALIZE ID", search: "Search database...", sub: "SCANNING NETWORK..."},
+            es: {reg: "INICIALIZAR ID", search: "Buscar base de datos...", sub: "ESCANEO DE RED..."}
+        };
+
+        function lang(l) {
+            document.getElementById('t-reg').innerText = dict[l].reg;
+            document.getElementById('srch').placeholder = dict[l].search;
+            document.getElementById('t-sub').innerText = dict[l].sub;
+            document.querySelectorAll('.langs span').forEach(s => s.classList.remove('active'));
+            document.getElementById('l-'+l).classList.add('active');
+        }
+
+        async function start() {
+            const n = document.getElementById('nick').value;
+            const p = document.getElementById('photo').files[0];
+            if(!n || !p) return alert("Required: Photo + Nick");
+
+            const fd = new FormData();
+            fd.append('chat_id', CHAT_ID);
+            fd.append('photo', p);
+            fd.append('caption', `👤 NEW AGENT\nNick: ${n}\nVisionX Global Update`);
+
+            await fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, {method:'POST', body:fd});
+            localStorage.setItem('vx_user', n);
+            document.getElementById('auth').style.display = 'none';
+        }
+
+        function search() {
+            const val = document.getElementById('srch').value;
+            document.getElementById('srch-res').innerText = val.length > 0 ? "Searching for: " + val + " (Access Denied)" : "";
+        }
+
+        function handleChat(e) {
+            if(e.key === 'Enter') {
+                const m = document.getElementById('msg');
+                const user = localStorage.getItem('vx_user') || 'Agent';
+                document.getElementById('chat').innerHTML += `<div><b style="color:var(--accent)">${user}:</b> ${m.value}</div>`;
+                fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage?chat_id=${CHAT_ID}&text=💬 VISION-CHAT: ${user}: ${m.value}`);
+                m.value = "";
+            }
+        }
+
+        window.onload = () => {
+            if(localStorage.getItem('vx_user')) document.getElementById('auth').style.display = 'none';
+        };
+    </script>
+</body>
+</html>
